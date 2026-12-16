@@ -1,0 +1,24 @@
+{
+  "name": "postador-rede-sociais",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "axios": "^1.22.0",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "googleapis": "^191.0.0",
+    "multer": "^2.5.0",
+    "node-cron": "^4.6.0",
+    "uuid": "^14.0.3"
+  }
+}

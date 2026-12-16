@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Postador Multi-Redes (YouTube, Instagram, TikTok)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0; padding: 24px; background: var(--bg); color: var(--text);
+      line-height: 1.5;
+    }
+    .container { max-width: 1100px; margin: 0 auto; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 16px; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--border);
+    }
+    h1 { margin: 0; font-size: 1.5rem; }
+    .badges { display: flex; gap: 8px; flex-wrap: wrap; }
+    .badge {
+      padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 600;
+      background: var(--card); border: 1px solid var(--border);
+    }
+    .badge.ok { border-color: var(--success); color: var(--success); }
+    .badge.warn { border-color: var(--warning); color: var(--warning); }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    @media (max-width: 850px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 20px;
+    }
+    .card h2 { margin-top: 0; font-size: 1.15rem; margin-bottom: 16px; }
+    label { display: block; font-size: 0.9rem; color: var(--muted); margin-bottom: 6px; margin-top: 12px; }
+    input[type="text"], input[type="datetime-local"], textarea, select {
+      width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: #0f172a; color: var(--text); font-size: 0.95rem;
+    }
+    textarea { min-height: 90px; resize: vertical; }
+    .platforms { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 6px; }
+    .plat-opt {
+      display: flex; align-items: center; gap: 6px; background: #0f172a;
+      padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); cursor: pointer;
+    }
+    .row { display: flex; gap: 12px; align-items: center; margin-top: 14px; }
+    button {
+      background: var(--primary); color: #fff; border: none; padding: 11px 18px;
+      border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.95rem;
+    }
+    button:hover { background: var(--primary-hover); }
+    button.secondary { background: #334155; }
+    button.danger { background: var(--danger); padding: 6px 10px; font-size: 0.8rem; }
+    button.small { padding: 6px 10px; font-size: 0.8rem; }
+    .post-list { display: flex; flex-direction: column; gap: 12px; max-height: 650px; overflow-y: auto; }
+    .post-item {
+      background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 14px;
+    }
+    .post-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .post-title { font-weight: 600; font-size: 1rem; }
+    .post-meta { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
+    .status-pill {
+      font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; font-weight: 600;
+    }
+    .status-scheduled { background: rgba(245, 158, 11, 0.2); color: var(--warning); }
+    .status-published { background: rgba(34, 197, 94, 0.2); color: var(--success); }
+    .status-publishing { background: rgba(59, 130, 246, 0.2); color: var(--primary); }
+    .status-partial_or_failed { background: rgba(239, 68, 68, 0.2); color: var(--danger); }
+    .thumb-preview { max-width: 120px; border-radius: 6px; margin-top: 8px; display: block; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🚀 Postador Multi-Redes</h1>
+      <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+        <div class="badges" id="statusBadges">Carregando status...</div>
+        <button type="button" class="secondary small" onclick="toggleConfig()">⚙️ Configurar APIs</button>
+      </div>
+    </header>
+
+    <div class="card" id="configPanel" style="display:none; margin-bottom:24px;">
+      <h2>⚙️ Configurações de API (YouTube, Instagram, TikTok)</h2>
+      <form id="configForm">
+        <div class="row" style="margin-top:0; margin-bottom:12px;">
+          <label style="margin:0; display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--text);">
+            <input type="checkbox" id="cfgDryRun" /> Modo Simulação (DRY_RUN) — desmarque para postar de verdade
+          </label>
+        </div>
+        <div class="grid">
+          <div>
+            <h3 style="margin:8px 0; font-size:1rem;">YouTube</h3>
+            <label>Client ID</label>
+            <input type="text" id="cfgYtClientId" placeholder="Cole seu YouTube Client ID" />
+            <label>Client Secret</label>
+            <input type="text" id="cfgYtClientSecret" placeholder="Cole seu YouTube Client Secret" />
+            <label>Refresh Token</label>
+            <input type="text" id="cfgYtRefreshToken" placeholder="Cole seu YouTube Refresh Token" />
+          </div>
+          <div>
+            <h3 style="margin:8px 0; font-size:1rem;">Instagram & TikTok</h3>
+            <label>Instagram Access Token</label>
+            <input type="text" id="cfgIgToken" placeholder="Cole seu Instagram Access Token" />
+            <label>Instagram Account ID</label>
+            <input type="text" id="cfgIgAccountId" placeholder="Cole seu Instagram Account ID" />
+            <label>URL Pública (para o Instagram baixar o vídeo)</label>
+            <input type="text" id="cfgPublicUrl" placeholder="Ex: https://seu-link.ngrok-free.app" />
+            <label>TikTok Access Token</label>
+            <input type="text" id="cfgTtToken" placeholder="Cole seu TikTok Access Token" />
+          </div>
+        </div>
+        <div class="row">
+          <button type="submit">Salvar Configurações</button>
+          <span id="cfgMsg" style="font-size:0.9rem;"></span>
+        </div>
+      </form>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Nova Postagem / Agendamento</h2>
+        <form id="postForm">
+          <label>Vídeo (MP4/MOV) *</label>
+          <input type="file" name="video" accept="video/*" required />
+
+          <label>Thumbnail / Capa (opcional)</label>
+          <input type="file" name="thumbnail" accept="image/*" />
+
+          <label>Título *</label>
+          <input type="text" name="title" placeholder="Ex: Como criar um sistema em Node.js" required />
+
+          <label>Descrição</label>
+          <textarea name="description" placeholder="Escreva a descrição do vídeo..."></textarea>
+
+          <label>Tags (separadas por vírgula)</label>
+          <input type="text" name="tags" placeholder="programação, nodejs, tutorial, shorts" />
+
+          <label>Redes Sociais *</label>
+          <div class="platforms">
+            <label class="plat-opt"><input type="checkbox" name="plat" value="youtube" checked /> YouTube</label>
+            <label class="plat-opt"><input type="checkbox" name="plat" value="instagram" checked /> Instagram</label>
+            <label class="plat-opt"><input type="checkbox" name="plat" value="tiktok" checked /> TikTok</label>
+          </div>
+
+          <label>Privacidade (YouTube)</label>
+          <select name="privacy">
+            <option value="public">Público</option>
+            <option value="unlisted">Não listado</option>
+            <option value="private">Privado</option>
+          </select>
+
+          <div class="row">
+            <label style="margin:0; display:flex; align-items:center; gap:6px; cursor:pointer; color:var(--text);">
+              <input type="checkbox" id="publishNow" /> Postar agora imediatamente
+            </label>
+          </div>
+
+          <div id="scheduleBox">
+            <label>Data e Hora do Agendamento</label>
+            <input type="datetime-local" name="scheduledAt" id="scheduledAt" />
+          </div>
+
+          <div class="row">
+            <button type="submit" id="submitBtn">Agendar Postagem</button>
+          </div>
+          <p id="formMsg" style="font-size:0.9rem; margin-top:10px;"></p>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Fila e Histórico de Postagens</h2>
+        <div class="post-list" id="postList">Carregando...</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const publishNowEl = document.getElementById('publishNow');
+    const scheduleBox = document.getElementById('scheduleBox');
+    const submitBtn = document.getElementById('submitBtn');
+    const form = document.getElementById('postForm');
+    const formMsg = document.getElementById('formMsg');
+
+    publishNowEl.addEventListener('change', () => {
+      scheduleBox.style.display = publishNowEl.checked ? 'none' : 'block';
+      submitBtn.textContent = publishNowEl.checked ? 'Postar Agora' : 'Agendar Postagem';
+    });
+
+    async function loadStatus() {
+      const res = await fetch('/api/status');
+      const data = await res.json();
+      const el = document.getElementById('statusBadges');
+      el.innerHTML = `
+        <span class="badge ${data.dryRun ? 'warn' : 'ok'}">
+          ${data.dryRun ? 'Modo Simulação (DRY_RUN)' : 'Modo Produção'}
+        </span>
+        <span class="badge ${data.platforms.youtube ? 'ok' : 'warn'}">YouTube: ${data.platforms.youtube ? 'OK' : 'Não config.'}</span>
+        <span class="badge ${data.platforms.instagram ? 'ok' : 'warn'}">Instagram: ${data.platforms.instagram ? 'OK' : 'Não config.'}</span>
+        <span class="badge ${data.platforms.tiktok ? 'ok' : 'warn'}">TikTok: ${data.platforms.tiktok ? 'OK' : 'Não config.'}</span>
+      `;
+    }
+
+    async function loadPosts() {
+      const res = await fetch('/api/posts');
+      const posts = await res.json();
+      const list = document.getElementById('postList');
+      if (!posts.length) {
+        list.innerHTML = '<p style="color:var(--muted)">Nenhuma postagem ainda.</p>';
+        return;
+      }
+
+      list.innerHTML = posts.map(p => {
+        const dateStr = p.scheduledAt
+          ? 'Agendado para: ' + new Date(p.scheduledAt).toLocaleString('pt-BR')
+          : 'Criado em: ' + new Date(p.createdAt).toLocaleString('pt-BR');
+        return `
+          <div class="post-item">
+            <div class="post-head">
+              <div>
+                <div class="post-title">${p.title}</div>
+                <div class="post-meta">${p.platforms.join(', ').toUpperCase()} • ${dateStr}</div>
+                ${p.tags?.length ? `<div class="post-meta">Tags: ${p.tags.join(', ')}</div>` : ''}
+              </div>
+              <span class="status-pill status-${p.status}">${p.status}</span>
+            </div>
+            ${p.thumbnailUrl ? `<img src="${p.thumbnailUrl}" class="thumb-preview" alt="Thumbnail" />` : ''}
+            <div class="row" style="margin-top:10px;">
+              ${p.status === 'scheduled' || p.status === 'partial_or_failed'
+                ? `<button class="small" onclick="publishManual('${p.id}')">Publicar Agora</button>` : ''}
+              <button class="danger" onclick="deletePost('${p.id}')">Excluir</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.publishManual = async (id) => {
+      await fetch(`/api/posts/${id}/publish`, { method: 'POST' });
+      loadPosts();
+    };
+
+    window.deletePost = async (id) => {
+      await fetch(`/api/posts/${id}`, { method: 'DELETE' });
+      loadPosts();
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      formMsg.textContent = 'Enviando...';
+      const fd = new FormData(form);
+      const selectedPlats = Array.from(document.querySelectorAll('input[name="plat"]:checked')).map(c => c.value);
+      fd.append('platforms', JSON.stringify(selectedPlats));
+      fd.append('publishNow', publishNowEl.checked ? 'true' : 'false');
+
+      const res = await fetch('/api/posts', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (!res.ok) {
+        formMsg.style.color = 'var(--danger)';
+        formMsg.textContent = 'Erro: ' + (data.error || 'Falha ao enviar');
+      } else {
+        formMsg.style.color = 'var(--success)';
+        formMsg.textContent = 'Sucesso!';
+        form.reset();
+        loadPosts();
+      }
+    });
+
+    async function loadConfig() {
+      const res = await fetch('/api/config');
+      const cfg = await res.json();
+      document.getElementById('cfgDryRun').checked = cfg.dryRun !== false;
+      document.getElementById('cfgYtClientId').value = cfg.youtubeClientId || '';
+      document.getElementById('cfgYtClientSecret').value = cfg.youtubeClientSecret || '';
+      document.getElementById('cfgYtRefreshToken').value = cfg.youtubeRefreshToken || '';
+      document.getElementById('cfgIgToken').value = cfg.instagramAccessToken || '';
+      document.getElementById('cfgIgAccountId').value = cfg.instagramAccountId || '';
+      document.getElementById('cfgPublicUrl').value = cfg.publicBaseUrl || '';
+      document.getElementById('cfgTtToken').value = cfg.tiktokAccessToken || '';
+    }
+
+    window.toggleConfig = () => {
+      const panel = document.getElementById('configPanel');
+      const isHidden = panel.style.display === 'none';
+      panel.style.display = isHidden ? 'block' : 'none';
+      if (isHidden) loadConfig();
+    };
+
+    document.getElementById('configForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById('cfgMsg');
+      msg.textContent = 'Salvando...';
+      const payload = {
+        dryRun: document.getElementById('cfgDryRun').checked,
+        youtubeClientId: document.getElementById('cfgYtClientId').value.trim(),
+        youtubeClientSecret: document.getElementById('cfgYtClientSecret').value.trim(),
+        youtubeRefreshToken: document.getElementById('cfgYtRefreshToken').value.trim(),
+        instagramAccessToken: document.getElementById('cfgIgToken').value.trim(),
+        instagramAccountId: document.getElementById('cfgIgAccountId').value.trim(),
+        publicBaseUrl: document.getElementById('cfgPublicUrl').value.trim(),
+        tiktokAccessToken: document.getElementById('cfgTtToken').value.trim(),
+      };
+      await fetch('/api/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      msg.style.color = 'var(--success)';
+      msg.textContent = 'Configurações salvas!';
+      loadStatus();
+    });
+
+    loadStatus();
+    loadPosts();
+    setInterval(loadPosts, 15000);
+  </script>
+</body>
+</html>

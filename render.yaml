@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: postador-rede-sociais
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: DRY_RUN
+        value: "true"
